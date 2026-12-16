@@ -1,4 +1,16 @@
-import RFB from 'https://cdn.jsdelivr.net/npm/@novnc/novnc@1.5.0/lib/rfb.js';
+// noVNC est chargé à la demande : si le CDN échoue, le reste de l'app fonctionne quand même
+async function loadRFB() {
+  for (const file of ['core/rfb.js', 'lib/rfb.js']) {
+    try {
+      const mod = await import(`https://cdn.jsdelivr.net/npm/@novnc/novnc@1.5.0/${file}`);
+      const RFB = mod.default ?? mod.RFB;
+      if (RFB) return RFB;
+    } catch (err) {
+      console.warn(`noVNC : échec de chargement de ${file}`, err);
+    }
+  }
+  throw new Error('Impossible de charger noVNC depuis le CDN');
+}
 
 const API = window.APP_CONFIG.API_URL.replace(/\/$/, '');
 const $ = (sel) => document.querySelector(sel);
@@ -172,19 +184,24 @@ function renderVms() {
 
 // ---------- Console VNC (noVNC) ----------
 
-function openConsole(vm) {
+async function openConsole(vm) {
   closeConsole();
-  $('#console-card').hidden = false;
-  $('#console-name').textContent = `— ${vm.name}`;
-  $('#console-password').textContent = vm.vncPassword || '(inconnu)';
-  const wsUrl = `${API.replace(/^http/, 'ws')}/ws/vnc/${vm.id}?token=${encodeURIComponent(token)}`;
-  rfb = new RFB($('#console'), wsUrl, { credentials: { password: vm.vncPassword || '' } });
-  rfb.scaleViewport = true;
-  rfb.resizeSession = false;
-  rfb.addEventListener('disconnect', () => {
-    if (rfb) showError('Console déconnectée.');
-  });
-  $('#console-card').scrollIntoView({ behavior: 'smooth' });
+  try {
+    const RFB = await loadRFB();
+    $('#console-card').hidden = false;
+    $('#console-name').textContent = `— ${vm.name}`;
+    $('#console-password').textContent = vm.vncPassword || '(inconnu)';
+    const wsUrl = `${API.replace(/^http/, 'ws')}/ws/vnc/${vm.id}?token=${encodeURIComponent(token)}`;
+    rfb = new RFB($('#console'), wsUrl, { credentials: { password: vm.vncPassword || '' } });
+    rfb.scaleViewport = true;
+    rfb.resizeSession = false;
+    rfb.addEventListener('disconnect', () => {
+      if (rfb) showError('Console déconnectée.');
+    });
+    $('#console-card').scrollIntoView({ behavior: 'smooth' });
+  } catch (err) {
+    showError(err.message);
+  }
 }
 
 function closeConsole() {
