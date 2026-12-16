@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>QEMU Hub</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="config.js"></script>
+</head>
+<body>
+  <header>
+    <h1>QEMU Hub</h1>
+    <div id="userbox"></div>
+  </header>
+
+  <main>
+    <p id="global-error" class="error" role="alert"></p>
+
+    <section id="login-section" class="card" hidden>
+      <h2>Connexion</h2>
+      <p>Connectez-vous avec votre compte GitHub pour gérer vos images disque et vos machines virtuelles.</p>
+      <a id="login-btn" class="btn" href="#">Se connecter avec GitHub</a>
+    </section>
+
+    <section id="app-section" hidden>
+      <div class="card">
+        <h2>1. Images disque</h2>
+        <p class="hint">Formats acceptés : <code>.iso</code>, <code>.img</code>, <code>.raw</code> (convertis en qcow2) ou <code>.qcow2</code> (copié tel quel).</p>
+        <form id="upload-form" class="row">
+          <input type="file" id="file-input" accept=".iso,.img,.raw,.qcow2" required>
+          <button type="submit" class="btn">Envoyer et convertir</button>
+        </form>
+        <p id="upload-status" class="hint"></p>
+        <ul id="images" class="list"></ul>
+      </div>
+
+      <div class="card">
+        <h2>2. Machines virtuelles</h2>
+        <form id="vm-form" class="grid">
+          <label>Nom <input name="name" value="ma-vm" maxlength="40" required></label>
+          <label>Image <select name="imageId" id="image-select" required></select></label>
+          <label>RAM (Mo) <input type="number" name="ram" value="1024" min="256" step="128" required></label>
+          <label>vCPU <input type="number" name="cpus" value="1" min="1" required></label>
+          <button type="submit" class="btn">Créer la VM</button>
+        </form>
+        <ul id="vms" class="list"></ul>
+      </div>
+
+      <div class="card" id="console-card" hidden>
+        <h2>Console <span id="console-name"></span></h2>
+        <p class="hint">Mot de passe VNC : <code id="console-password"></code></p>
+        <div id="console" class="console"></div>
+        <button id="console-close" class="btn secondary">Fermer la console</button>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

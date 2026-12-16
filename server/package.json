@@ -1,0 +1,16 @@
+{
+  "name": "qemu-hub-server",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Backend qemu-hub : conversion ISO/IMG -> qcow2, VMs QEMU, login GitHub",
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "check": "node --check src/index.js && node --check src/images.js && node --check src/vms.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "license": "MIT"
+}
